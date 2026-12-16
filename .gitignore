@@ -23,3 +23,6 @@
 ;; real fixture is committed" exception as the .mp4 rule above.
 !resources/utsushi/fixtures/*.h264
 .nbb/
+# The *.ts rule above is for MPEG transport streams. The generated OSDK TypeScript
+# SDK (osdk/sdk/*.ts, checked by awai-vm/osdk-check) is source and must be committed.
+!/osdk/sdk/**/*.ts
