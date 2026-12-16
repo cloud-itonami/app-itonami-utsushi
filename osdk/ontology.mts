@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,75 +34,117 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-utsushi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objMediaFrame = defineObject({
-  apiName: "MediaFrame",
-  displayName: "Media Frame",
-  pluralDisplayName: "Media Frames",
-  description: "A single decoded or encoded video/audio frame stored as a content-addressed Vault blob with CID metadata.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objMediaPipeline = defineObject({
+  apiName: "MediaPipeline",
+  displayName: "Media Pipeline",
+  pluralDisplayName: "Media Pipelines",
+  description: "A kotoba defgraph projection representing a filtergraph orchestration (e.g. h264_mp4, mp4_h264, remux) executed via Pregel BSP.",
+  primaryKeyPropertyApiName: "pipelineId",
+  titlePropertyApiName: "pipelineId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    contentCid: str(),
-    codecName: str(),
-    frameIndex: int(),
-    timestampMs: dbl(),
-    isKeyframe: bool(),
-    capturedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    pipelineId: str(),
+    pipelineKind: str(),
+    pregelSupersteps: int(),
+    lastModified: ts(),
+    runId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,324 +154,385 @@ export const objCodecKernel = defineObject({
   apiName: "CodecKernel",
   displayName: "Codec Kernel",
   pluralDisplayName: "Codec Kernels",
-  description: "A capability-gated native codec kernel (R0 opaque or R1 gated) responsible for decode or encode operations.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "An R0 opaque or R1 capability-gated native codec kernel (libavcodec-backed) registered in the utsushi.codec store.",
+  primaryKeyPropertyApiName: "kernelId",
+  titlePropertyApiName: "kernelId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    kernelName: str(),
+    kernelId: str(),
+    codecName: str(),
     capabilityTier: str(),
-    hostWordId: str(),
-    gasCostPerFrame: dbl(),
-    isEnabled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFilterGraph = defineObject({
-  apiName: "FilterGraph",
-  displayName: "Filter Graph",
-  pluralDisplayName: "Filter Graphs",
-  description: "A kotoba defgraph projection describing a media processing pipeline as a Pregel BSP computation graph.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    graphName: str(),
-    nodeCount: int(),
-    edgeCount: int(),
-    pregelSuperstepLimit: int(),
+    hostWordBound: bool(),
+    decodeCostMicroseconds: dbl(),
+    pipelineId: str(),
     policyId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objContainerSegment = defineObject({
-  apiName: "ContainerSegment",
-  displayName: "Container Segment",
-  pluralDisplayName: "Container Segments",
-  description: "A demuxed or muxed segment from an ISO BMFF container (MP4/MOV) representing a track or box range.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objMediaFixture = defineObject({
+  apiName: "MediaFixture",
+  displayName: "Media Fixture",
+  pluralDisplayName: "Media Fixtures",
+  description: "A test fixture file (H.264/MP4 container or reference YUV) used for codec encode/decode validation.",
+  primaryKeyPropertyApiName: "fixtureId",
+  titlePropertyApiName: "fixtureId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
+    fixtureId: str(),
+    fixturePath: str(),
     containerFormat: str(),
-    trackId: int(),
-    byteOffset: int(),
-    byteLength: int(),
-    isRemuxed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    hasReferenceYuv: bool(),
+    chromaSubsampling: str(),
+    kernelId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objExecutionPolicy = defineObject({
-  apiName: "ExecutionPolicy",
-  displayName: "Execution Policy",
-  pluralDisplayName: "Execution Policys",
-  description: "A policy object governing capability gating, gas budgets, and effect permissions for pipeline execution.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objValidationRun = defineObject({
+  apiName: "ValidationRun",
+  displayName: "Validation Run",
+  pluralDisplayName: "Validation Runs",
+  description: "A single execution of the test suite or bench harness against a set of fixtures, producing pass/fail and cost-attribution results.",
+  primaryKeyPropertyApiName: "runId",
+  titlePropertyApiName: "runId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    policyName: str(),
-    maxGasBudget: dbl(),
-    allowedCapabilities: str(),
-    isEnforced: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    runId: str(),
+    suiteName: str(),
+    totalTests: int(),
+    passedTests: int(),
+    startedAt: ts(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objBenchmarkRun = defineObject({
-  apiName: "BenchmarkRun",
-  displayName: "Benchmark Run",
-  pluralDisplayName: "Benchmark Runs",
-  description: "A recorded benchmark execution (e.g. decode-cost-attribution, ffmpeg-comparison) with measured metrics.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objCapabilityPolicy = defineObject({
+  apiName: "CapabilityPolicy",
+  displayName: "Capability Policy",
+  pluralDisplayName: "Capability Policys",
+  description: "A kotoba policy artifact governing which capability-gated host imports are permitted for a given pipeline or kernel.",
+  primaryKeyPropertyApiName: "policyId",
+  titlePropertyApiName: "policyId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    benchmarkName: str(),
-    fixtureFile: str(),
-    durationMs: dbl(),
-    throughputFps: dbl(),
-    passed: bool(),
-    executedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    policyId: str(),
+    policyScope: str(),
+    allowedImports: str(),
+    gasLimit: int(),
+    enforced: bool(),
+    pipelineId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkFrameBelongsToGraph = defineLink({
-  apiName: "frameBelongsToGraph",
+export const objKotobaArtifact = defineObject({
+  apiName: "KotobaArtifact",
+  displayName: "Kotoba Artifact",
+  pluralDisplayName: "Kotoba Artifacts",
+  description: "A Kotoba S-form OaC specification or kotoba-clj source artifact tracked in the ontology for governance and migration.",
+  primaryKeyPropertyApiName: "artifactId",
+  titlePropertyApiName: "artifactId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    artifactId: str(),
+    artifactPath: str(),
+    artifactKind: str(),
+    migrationStatus: str(),
+    lastSynced: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkPipelineUsesKernel = defineLink({
+  apiName: "pipelineUsesKernel",
   one: {
-    object: objMediaFrame,
+    object: objMediaPipeline,
     metadata: {
-      apiName: "frames",
-      displayName: "frames",
-      pluralDisplayName: "frames",
+      apiName: "kernels",
+      displayName: "kernels",
+      pluralDisplayName: "kernels",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFilterGraph,
+    object: objCodecKernel,
     metadata: {
-      apiName: "filterGraph",
-      displayName: "filterGraph",
-      pluralDisplayName: "filterGraph",
+      apiName: "pipelines",
+      displayName: "pipelines",
+      pluralDisplayName: "pipelines",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "pipelineId",
 });
 
-export const linkKernelProcessesFrame = defineLink({
-  apiName: "kernelProcessesFrame",
+export const linkKernelValidatedByFixture = defineLink({
+  apiName: "kernelValidatedByFixture",
   one: {
     object: objCodecKernel,
     metadata: {
-      apiName: "processedFrames",
-      displayName: "processedFrames",
-      pluralDisplayName: "processedFrames",
+      apiName: "fixtures",
+      displayName: "fixtures",
+      pluralDisplayName: "fixtures",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMediaFrame,
+    object: objMediaFixture,
     metadata: {
-      apiName: "codecKernel",
-      displayName: "codecKernel",
-      pluralDisplayName: "codecKernel",
+      apiName: "kernels",
+      displayName: "kernels",
+      pluralDisplayName: "kernels",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "kernelId",
 });
 
-export const linkSegmentFeedsGraph = defineLink({
-  apiName: "segmentFeedsGraph",
+export const linkValidationRunCoversPipeline = defineLink({
+  apiName: "validationRunCoversPipeline",
   one: {
-    object: objContainerSegment,
+    object: objValidationRun,
     metadata: {
-      apiName: "inputSegments",
-      displayName: "inputSegments",
-      pluralDisplayName: "inputSegments",
+      apiName: "pipelines",
+      displayName: "pipelines",
+      pluralDisplayName: "pipelines",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFilterGraph,
+    object: objMediaPipeline,
     metadata: {
-      apiName: "filterGraphRef3",
-      displayName: "filterGraphRef3",
-      pluralDisplayName: "filterGraphRef3",
+      apiName: "runs",
+      displayName: "runs",
+      pluralDisplayName: "runs",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "runId",
 });
 
-export const linkGraphGovernedByPolicy = defineLink({
-  apiName: "graphGovernedByPolicy",
+export const linkPipelineGovernedByPolicy = defineLink({
+  apiName: "pipelineGovernedByPolicy",
   one: {
-    object: objFilterGraph,
+    object: objMediaPipeline,
     metadata: {
-      apiName: "governedGraphs",
-      displayName: "governedGraphs",
-      pluralDisplayName: "governedGraphs",
+      apiName: "policies",
+      displayName: "policies",
+      pluralDisplayName: "policies",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objExecutionPolicy,
+    object: objCapabilityPolicy,
     metadata: {
-      apiName: "executionPolicy",
-      displayName: "executionPolicy",
-      pluralDisplayName: "executionPolicy",
+      apiName: "pipelines",
+      displayName: "pipelines",
+      pluralDisplayName: "pipelines",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "pipelineId",
 });
 
-export const linkRunBenchmarksGraph = defineLink({
-  apiName: "runBenchmarksGraph",
+export const linkPolicyAppliesToKernel = defineLink({
+  apiName: "policyAppliesToKernel",
   one: {
-    object: objBenchmarkRun,
+    object: objCapabilityPolicy,
     metadata: {
-      apiName: "benchmarkRuns",
-      displayName: "benchmarkRuns",
-      pluralDisplayName: "benchmarkRuns",
+      apiName: "kernels",
+      displayName: "kernels",
+      pluralDisplayName: "kernels",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFilterGraph,
+    object: objCodecKernel,
     metadata: {
-      apiName: "filterGraphRef5",
-      displayName: "filterGraphRef5",
-      pluralDisplayName: "filterGraphRef5",
+      apiName: "policies",
+      displayName: "policies",
+      pluralDisplayName: "policies",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "policyId",
 });
 
-export const actionDecodeFrame = defineCreateObjectAction({
-  objectType: objMediaFrame,
-  apiName: "decode-frame",
-  displayName: "Decode Frame",
-  description: "Invoke the capability-gated codec kernel to decode a raw bitstream segment into a MediaFrame.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    contentCid: reqStr(),
-    codecName: reqStr(),
-    frameIndex: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "utsushiMediaPipelineToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "utsushiMediaPipelineGovernedRecords",
+      displayName: "utsushiMediaPipelineGovernedRecords",
+      pluralDisplayName: "utsushiMediaPipelineGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
-});
-
-export const actionRemuxSegment = defineCreateObjectAction({
-  objectType: objContainerSegment,
-  apiName: "remux-segment",
-  displayName: "Remux Segment",
-  description: "Repackage container segments into a new ISO BMFF container without re-encoding.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    containerFormat: reqStr(),
-    trackId: reqInt(),
-    byteOffset: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+  toMany: {
+    object: objMediaPipeline,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
   },
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionEnforcePolicy = defineCreateObjectAction({
-  objectType: objExecutionPolicy,
-  apiName: "enforce-policy",
-  displayName: "Enforce Policy",
-  description: "Toggle enforcement of a policy and validate that all linked filter graphs comply.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    policyName: reqStr(),
-    maxGasBudget: reqDbl(),
-    allowedCapabilities: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToCanonicalParent = defineLink({
+  apiName: "utsushiMediaPipelineToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "utsushiMediaPipelineDomainItems",
+      displayName: "utsushiMediaPipelineDomainItems",
+      pluralDisplayName: "utsushiMediaPipelineDomainItems",
+      visibility: "NORMAL",
+    },
   },
-});
-
-export const actionRunBenchmark = defineCreateObjectAction({
-  objectType: objBenchmarkRun,
-  apiName: "run-benchmark",
-  displayName: "Run Benchmark",
-  description: "Execute a benchmark suite against a filter graph and record throughput and cost metrics.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    benchmarkName: reqStr(),
-    fixtureFile: reqStr(),
-    durationMs: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+  toMany: {
+    object: objMediaPipeline,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
   },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterKernel = defineCreateObjectAction({
+export const actionRegisterCodecKernel = defineCreateObjectAction({
   objectType: objCodecKernel,
-  apiName: "register-kernel",
-  displayName: "Register Kernel",
-  description: "Register a new codec kernel with its capability tier and host word binding.",
+  apiName: "register-codec-kernel",
+  displayName: "Register Codec Kernel",
+  description: "Register a new R0/R1 capability-gated codec kernel into the utsushi.codec store with capability tier and host word binding.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    kernelName: reqStr(),
+    kernelId: reqStr(),
+    codecName: reqStr(),
     capabilityTier: reqStr(),
-    hostWordId: reqStr(),
+    hostWordBound: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunValidationSuite = defineCreateObjectAction({
+  objectType: objValidationRun,
+  apiName: "run-validation-suite",
+  displayName: "Run Validation Suite",
+  description: "Trigger a test suite or bench harness execution against the specified pipeline and fixtures, recording pass/fail and cost attribution.",
+  status: "active",
+  parameterConfiguration: {
+    runId: reqStr(),
+    suiteName: reqStr(),
+    totalTests: reqInt(),
+    passedTests: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateCapabilityPolicy = defineCreateObjectAction({
+  objectType: objCapabilityPolicy,
+  apiName: "update-capability-policy",
+  displayName: "Update Capability Policy",
+  description: "Modify the allowed imports list or gas limit for a capability policy, enforcing ADR-2608130100 egress posture.",
+  status: "active",
+  parameterConfiguration: {
+    policyId: reqStr(),
+    policyScope: reqStr(),
+    allowedImports: reqStr(),
+    gasLimit: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPromoteKotobaArtifact = defineCreateObjectAction({
+  objectType: objKotobaArtifact,
+  apiName: "promote-kotoba-artifact",
+  displayName: "Promote Kotoba Artifact",
+  description: "Advance the migration status of a Kotoba S-form OaC or kotoba-clj artifact from pending to in-progress or complete.",
+  status: "active",
+  parameterConfiguration: {
+    artifactId: reqStr(),
+    artifactPath: reqStr(),
+    artifactKind: reqStr(),
+    migrationStatus: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAttachFixtureToKernel = defineCreateObjectAction({
+  objectType: objMediaFixture,
+  apiName: "attach-fixture-to-kernel",
+  displayName: "Attach Fixture to Kernel",
+  description: "Link a media fixture to a codec kernel for encode/decode validation, optionally specifying chroma subsampling expectations.",
+  status: "active",
+  parameterConfiguration: {
+    fixtureId: reqStr(),
+    fixturePath: reqStr(),
+    containerFormat: reqStr(),
+    hasReferenceYuv: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
