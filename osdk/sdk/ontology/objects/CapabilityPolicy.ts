@@ -1,10 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MediaFrame } from './MediaFrame.js';
-import type { ContainerSegment } from './ContainerSegment.js';
-import type { ExecutionPolicy } from './ExecutionPolicy.js';
-import type { BenchmarkRun } from './BenchmarkRun.js';
+import type { MediaPipeline } from './MediaPipeline.js';
+import type { CodecKernel } from './CodecKernel.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,29 +16,42 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace FilterGraph {
+export namespace CapabilityPolicy {
   export type PropertyKeys =
+    | 'allowedImports'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'edgeCount'
     | 'egressPermitted'
-    | 'entityId'
+    | 'enforced'
     | 'executionMode'
+    | 'gasLimit'
     | 'governanceStatus'
-    | 'graphName'
-    | 'nodeCount'
+    | 'ontologyVerificationState'
+    | 'pipelineId'
     | 'policyId'
-    | 'pregelSuperstepLimit'
+    | 'policyScope'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly filterGraph: $SingleLinkAccessor<MediaFrame>;
-    readonly filterGraphRef3: $SingleLinkAccessor<ContainerSegment>;
-    readonly filterGraphRef5: $SingleLinkAccessor<BenchmarkRun>;
-    readonly governedGraphs: ExecutionPolicy.ObjectSet;
+    readonly kernels: CodecKernel.ObjectSet;
+    readonly pipelines: $SingleLinkAccessor<MediaPipeline>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AllowedImports'
+     */
+    readonly allowedImports: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,21 +61,15 @@ export namespace FilterGraph {
     /**
      *   property status: active
      *
-     *   display name: 'EdgeCount'
-     */
-    readonly edgeCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'Enforced'
      */
-    readonly entityId: $PropType['string'];
+    readonly enforced: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -74,33 +79,45 @@ export namespace FilterGraph {
     /**
      *   property status: active
      *
+     *   display name: 'GasLimit'
+     */
+    readonly gasLimit: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GraphName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly graphName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeCount'
+     *   display name: 'PipelineId'
      */
-    readonly nodeCount: $PropType['integer'] | undefined;
+    readonly pipelineId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PolicyId'
      */
-    readonly policyId: $PropType['string'] | undefined;
+    readonly policyId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PregelSuperstepLimit'
+     *   display name: 'PolicyScope'
      */
-    readonly pregelSuperstepLimit: $PropType['integer'] | undefined;
+    readonly policyScope: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -116,35 +133,35 @@ export namespace FilterGraph {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<FilterGraph, FilterGraph.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<CapabilityPolicy, CapabilityPolicy.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FilterGraph.Props = keyof FilterGraph.Props,
-  > = $Osdk.Instance<FilterGraph, OPTIONS, K>;
+    K extends keyof CapabilityPolicy.Props = keyof CapabilityPolicy.Props,
+  > = $Osdk.Instance<CapabilityPolicy, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FilterGraph.Props = keyof FilterGraph.Props,
+    K extends keyof CapabilityPolicy.Props = keyof CapabilityPolicy.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface FilterGraph extends $ObjectTypeDefinition {
+export interface CapabilityPolicy extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'FilterGraph';
-  primaryKeyApiName: 'entityId';
+  apiName: 'CapabilityPolicy';
+  primaryKeyApiName: 'policyId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: FilterGraph.ObjectSet;
-    props: FilterGraph.Props;
-    linksType: FilterGraph.Links;
-    strictProps: FilterGraph.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'FilterGraph';
-    description: 'A kotoba defgraph projection describing a media processing pipeline as a Pregel BSP computation graph.';
-    displayName: 'Filter Graph';
+    objectSet: CapabilityPolicy.ObjectSet;
+    props: CapabilityPolicy.Props;
+    linksType: CapabilityPolicy.Links;
+    strictProps: CapabilityPolicy.StrictProps;
+    requiredProps: 'policyId';
+    apiName: 'CapabilityPolicy';
+    description: 'A kotoba policy artifact governing which capability-gated host imports are permitted for a given pipeline or kernel.';
+    displayName: 'Capability Policy';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -152,21 +169,31 @@ export interface FilterGraph extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      filterGraph: $ObjectMetadata.Link<MediaFrame, false>;
-      filterGraphRef3: $ObjectMetadata.Link<ContainerSegment, false>;
-      filterGraphRef5: $ObjectMetadata.Link<BenchmarkRun, false>;
-      governedGraphs: $ObjectMetadata.Link<ExecutionPolicy, true>;
+      kernels: $ObjectMetadata.Link<CodecKernel, true>;
+      pipelines: $ObjectMetadata.Link<MediaPipeline, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'policyId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AllowedImports'
+       */
+      allowedImports: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,21 +203,15 @@ export interface FilterGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EdgeCount'
-       */
-      edgeCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'Enforced'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      enforced: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,33 +221,45 @@ export interface FilterGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GasLimit'
+       */
+      gasLimit: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GraphName'
+       *   display name: 'OntologyVerificationState'
        */
-      graphName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeCount'
+       *   display name: 'PipelineId'
        */
-      nodeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      pipelineId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PolicyId'
        */
-      policyId: $PropertyDef<'string', 'nullable', 'single'>;
+      policyId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PregelSuperstepLimit'
+       *   display name: 'PolicyScope'
        */
-      pregelSuperstepLimit: $PropertyDef<'integer', 'nullable', 'single'>;
+      policyScope: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,21 +273,21 @@ export interface FilterGraph extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.FilterGraph';
+    rid: 'ri.CapabilityPolicy';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'policyId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const FilterGraph = {
+export const CapabilityPolicy = {
   type: 'object',
-  apiName: 'FilterGraph',
+  apiName: 'CapabilityPolicy',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'policyId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.FilterGraph',
+    rid: 'ri.CapabilityPolicy',
   },
-} satisfies FilterGraph & { internalDoNotUseMetadata: { rid: string } } as FilterGraph;
+} satisfies CapabilityPolicy & { internalDoNotUseMetadata: { rid: string } } as CapabilityPolicy;

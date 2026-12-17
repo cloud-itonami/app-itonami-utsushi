@@ -1,16 +1,24 @@
-export { decodeFrame, enforcePolicy, registerKernel, remuxSegment, runBenchmark } from './ontology/actions.js';
+export {
+  attachFixtureToKernel,
+  promoteKotobaArtifact,
+  registerCodecKernel,
+  runValidationSuite,
+  updateCapabilityPolicy,
+} from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  BenchmarkRun,
+  CapabilityPolicy,
   CodecKernel,
-  ContainerSegment,
-  ExecutionPolicy,
-  FilterGraph,
-  MediaFrame,
+  RepositoryAnchor,
+  KotobaArtifact,
+  MediaFixture,
+  MediaPipeline,
+  SekaiShushuDomain,
+  ValidationRun,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

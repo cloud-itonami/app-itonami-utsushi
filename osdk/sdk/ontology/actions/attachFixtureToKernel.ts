@@ -8,20 +8,20 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace remuxSegment {
+export namespace attachFixtureToKernel {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    byteLength: {
-      displayName: 'ByteLength';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    byteOffset: {
-      displayName: 'ByteOffset';
+    chromaSubsampling: {
+      displayName: 'ChromaSubsampling';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     containerFormat: {
       displayName: 'ContainerFormat';
@@ -41,14 +41,20 @@ export namespace remuxSegment {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    executionMode: {
-      displayName: 'ExecutionMode';
+    fixtureId: {
+      displayName: 'FixtureId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    fixturePath: {
+      displayName: 'FixturePath';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,17 +65,29 @@ export namespace remuxSegment {
       nullable: false;
       type: 'string';
     };
-    isRemuxed: {
-      displayName: 'IsRemuxed';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    trackId: {
-      displayName: 'TrackId';
+    hasReferenceYuv: {
+      displayName: 'HasReferenceYuv';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'boolean';
+    };
+    kernelId: {
+      displayName: 'KernelId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,12 @@ export namespace remuxSegment {
   };
 
   /**
-   * Repackage container segments into a new ISO BMFF container without re-encoding.
+   * Link a media fixture to a codec kernel for encode/decode validation, optionally specifying chroma subsampling expectations.
    */
   export interface Params {
-    readonly byteLength?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly byteOffset: ActionParam.PrimitiveType<'integer'>;
+    readonly chromaSubsampling?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly containerFormat: ActionParam.PrimitiveType<'string'>;
 
@@ -99,15 +117,21 @@ export namespace remuxSegment {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly fixtureId: ActionParam.PrimitiveType<'string'>;
+
+    readonly fixturePath: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRemuxed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly hasReferenceYuv: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly trackId: ActionParam.PrimitiveType<'integer'>;
+    readonly kernelId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +141,71 @@ export namespace remuxSegment {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Repackage container segments into a new ISO BMFF container without re-encoding.
+     * Link a media fixture to a codec kernel for encode/decode validation, optionally specifying chroma subsampling expectations.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: remuxSegment.Params,
+      args: attachFixtureToKernel.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<remuxSegment.Params>,
+      args: ReadonlyArray<attachFixtureToKernel.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Repackage container segments into a new ISO BMFF container without re-encoding.
+ * Link a media fixture to a codec kernel for encode/decode validation, optionally specifying chroma subsampling expectations.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [byteLength]
- * @param {ActionParam.PrimitiveType<"integer">} byteOffset
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [chromaSubsampling]
  * @param {ActionParam.PrimitiveType<"string">} containerFormat
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} fixtureId
+ * @param {ActionParam.PrimitiveType<"string">} fixturePath
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRemuxed]
- * @param {ActionParam.PrimitiveType<"integer">} trackId
+ * @param {ActionParam.PrimitiveType<"boolean">} hasReferenceYuv
+ * @param {ActionParam.PrimitiveType<"string">} [kernelId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface remuxSegment extends ActionDefinition<remuxSegment.Signatures> {
+export interface attachFixtureToKernel extends ActionDefinition<attachFixtureToKernel.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'remuxSegment';
-    description: 'Repackage container segments into a new ISO BMFF container without re-encoding.';
-    displayName: 'Remux Segment';
+    apiName: 'attachFixtureToKernel';
+    description: 'Link a media fixture to a codec kernel for encode/decode validation, optionally specifying chroma subsampling expectations.';
+    displayName: 'Attach Fixture to Kernel';
     modifiedEntities: {
-      ContainerSegment: {
+      MediaFixture: {
         created: true;
         modified: false;
       };
     };
-    parameters: remuxSegment.ParamsDefinition;
-    rid: 'ri.action.remux-segment';
+    parameters: attachFixtureToKernel.ParamsDefinition;
+    rid: 'ri.action.attach-fixture-to-kernel';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'remux-segment';
+    unsanitizedApiName: 'attach-fixture-to-kernel';
 
-    signatures: remuxSegment.Signatures;
+    signatures: attachFixtureToKernel.Signatures;
   };
-  apiName: 'remuxSegment';
+  apiName: 'attachFixtureToKernel';
   type: 'action';
-  unsanitizedApiName: 'remux-segment';
+  unsanitizedApiName: 'attach-fixture-to-kernel';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const remuxSegment: remuxSegment = {
-  apiName: 'remuxSegment',
+export const attachFixtureToKernel: attachFixtureToKernel = {
+  apiName: 'attachFixtureToKernel',
   type: 'action',
-  unsanitizedApiName: 'remux-segment',
+  unsanitizedApiName: 'attach-fixture-to-kernel',
   osdkMetadata: $osdkMetadata,
 };
