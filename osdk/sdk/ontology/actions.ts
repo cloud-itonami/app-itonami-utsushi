@@ -1,5 +1,5 @@
-export { decodeFrame } from './actions/decodeFrame.js';
-export { enforcePolicy } from './actions/enforcePolicy.js';
-export { registerKernel } from './actions/registerKernel.js';
-export { remuxSegment } from './actions/remuxSegment.js';
-export { runBenchmark } from './actions/runBenchmark.js';
+export { attachFixtureToKernel } from './actions/attachFixtureToKernel.js';
+export { promoteKotobaArtifact } from './actions/promoteKotobaArtifact.js';
+export { registerCodecKernel } from './actions/registerCodecKernel.js';
+export { runValidationSuite } from './actions/runValidationSuite.js';
+export { updateCapabilityPolicy } from './actions/updateCapabilityPolicy.js';

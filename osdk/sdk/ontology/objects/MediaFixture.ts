@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FilterGraph } from './FilterGraph.js';
 import type { CodecKernel } from './CodecKernel.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -16,46 +15,47 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace MediaFrame {
+export namespace MediaFixture {
   export type PropertyKeys =
-    | 'capturedAt'
-    | 'codecName'
-    | 'contentCid'
+    | 'canonicalTargetId'
+    | 'chromaSubsampling'
+    | 'containerFormat'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
-    | 'frameIndex'
+    | 'fixtureId'
+    | 'fixturePath'
     | 'governanceStatus'
-    | 'isKeyframe'
-    | 'timestampMs'
+    | 'hasReferenceYuv'
+    | 'kernelId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly codecKernel: $SingleLinkAccessor<CodecKernel>;
-    readonly frames: FilterGraph.ObjectSet;
+    readonly kernels: $SingleLinkAccessor<CodecKernel>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CodecName'
+     *   display name: 'ChromaSubsampling'
      */
-    readonly codecName: $PropType['string'] | undefined;
+    readonly chromaSubsampling: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContentCid'
+     *   display name: 'ContainerFormat'
      */
-    readonly contentCid: $PropType['string'] | undefined;
+    readonly containerFormat: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,21 +71,21 @@ export namespace MediaFrame {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FrameIndex'
+     *   display name: 'FixtureId'
      */
-    readonly frameIndex: $PropType['integer'] | undefined;
+    readonly fixtureId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'FixturePath'
+     */
+    readonly fixturePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +95,27 @@ export namespace MediaFrame {
     /**
      *   property status: active
      *
-     *   display name: 'IsKeyframe'
+     *   display name: 'HasReferenceYuv'
      */
-    readonly isKeyframe: $PropType['boolean'] | undefined;
+    readonly hasReferenceYuv: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TimestampMs'
+     *   display name: 'KernelId'
      */
-    readonly timestampMs: $PropType['double'] | undefined;
+    readonly kernelId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,35 +131,35 @@ export namespace MediaFrame {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<MediaFrame, MediaFrame.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<MediaFixture, MediaFixture.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MediaFrame.Props = keyof MediaFrame.Props,
-  > = $Osdk.Instance<MediaFrame, OPTIONS, K>;
+    K extends keyof MediaFixture.Props = keyof MediaFixture.Props,
+  > = $Osdk.Instance<MediaFixture, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MediaFrame.Props = keyof MediaFrame.Props,
+    K extends keyof MediaFixture.Props = keyof MediaFixture.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface MediaFrame extends $ObjectTypeDefinition {
+export interface MediaFixture extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'MediaFrame';
-  primaryKeyApiName: 'entityId';
+  apiName: 'MediaFixture';
+  primaryKeyApiName: 'fixtureId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: MediaFrame.ObjectSet;
-    props: MediaFrame.Props;
-    linksType: MediaFrame.Links;
-    strictProps: MediaFrame.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'MediaFrame';
-    description: 'A single decoded or encoded video/audio frame stored as a content-addressed Vault blob with CID metadata.';
-    displayName: 'Media Frame';
+    objectSet: MediaFixture.ObjectSet;
+    props: MediaFixture.Props;
+    linksType: MediaFixture.Links;
+    strictProps: MediaFixture.StrictProps;
+    requiredProps: 'fixtureId';
+    apiName: 'MediaFixture';
+    description: 'A test fixture file (H.264/MP4 container or reference YUV) used for codec encode/decode validation.';
+    displayName: 'Media Fixture';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,37 +167,36 @@ export interface MediaFrame extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      codecKernel: $ObjectMetadata.Link<CodecKernel, false>;
-      frames: $ObjectMetadata.Link<FilterGraph, true>;
+      kernels: $ObjectMetadata.Link<CodecKernel, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'fixtureId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CodecName'
+       *   display name: 'ChromaSubsampling'
        */
-      codecName: $PropertyDef<'string', 'nullable', 'single'>;
+      chromaSubsampling: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContentCid'
+       *   display name: 'ContainerFormat'
        */
-      contentCid: $PropertyDef<'string', 'nullable', 'single'>;
+      containerFormat: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,21 +212,21 @@ export interface MediaFrame extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FrameIndex'
+       *   display name: 'FixtureId'
        */
-      frameIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      fixtureId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FixturePath'
+       */
+      fixturePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +236,27 @@ export interface MediaFrame extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsKeyframe'
+       *   display name: 'HasReferenceYuv'
        */
-      isKeyframe: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hasReferenceYuv: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TimestampMs'
+       *   display name: 'KernelId'
        */
-      timestampMs: $PropertyDef<'double', 'nullable', 'single'>;
+      kernelId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,21 +270,21 @@ export interface MediaFrame extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.MediaFrame';
+    rid: 'ri.MediaFixture';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'fixtureId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const MediaFrame = {
+export const MediaFixture = {
   type: 'object',
-  apiName: 'MediaFrame',
+  apiName: 'MediaFixture',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'fixtureId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.MediaFrame',
+    rid: 'ri.MediaFixture',
   },
-} satisfies MediaFrame & { internalDoNotUseMetadata: { rid: string } } as MediaFrame;
+} satisfies MediaFixture & { internalDoNotUseMetadata: { rid: string } } as MediaFixture;

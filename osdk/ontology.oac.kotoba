@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-utsushi")
   (:iri-base "https://itonami.cloud/ns/utsushi-media-pipeline#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :utsushi-media-pipeline/MediaFrame
+  (class :utsushi-media-pipeline/MediaPipeline
     (:extends [:kotoba/Resource])
-    (:implements [:utsushi-media-pipeline/DomainGovernedArtifact])
-    (:primary-key :utsushi-media-pipeline/entityId)
-    (:required [:utsushi-media-pipeline/entityId :utsushi-media-pipeline/contentCid :utsushi-media-pipeline/codecName :utsushi-media-pipeline/frameIndex :utsushi-media-pipeline/timestampMs :utsushi-media-pipeline/isKeyframe :utsushi-media-pipeline/capturedAt])
-    (:invariant "Every MediaFrame must have a unique contentCid that resolves to exactly one Vault blob.")
-    (:meaning "Content-addressed datom store mapping frames to media/* URIs via CID."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :utsushi-media-pipeline/pipelineId)
+    (:required [:utsushi-media-pipeline/pipelineId :utsushi-media-pipeline/pipelineKind :utsushi-media-pipeline/pregelSupersteps :utsushi-media-pipeline/lastModified :utsushi-media-pipeline/runId])
+    (:invariant "Every MediaPipeline must map to exactly one kotoba defgraph; superstep count must be positive.")
+    (:meaning "Data projection from kotoba defgraph to Pregel BSP execution model"))
 
   (class :utsushi-media-pipeline/CodecKernel
     (:extends [:kotoba/Resource])
-    (:implements [:utsushi-media-pipeline/DomainGovernedArtifact])
-    (:primary-key :utsushi-media-pipeline/entityId)
-    (:required [:utsushi-media-pipeline/entityId :utsushi-media-pipeline/kernelName :utsushi-media-pipeline/capabilityTier :utsushi-media-pipeline/hostWordId :utsushi-media-pipeline/gasCostPerFrame :utsushi-media-pipeline/isEnabled])
-    (:invariant "A CodecKernel with capabilityTier R1-gated must not be invoked unless its hostWordId is listed in the linked ExecutionPolicy's allowedCapabi")
-    (:meaning "Runtime gate enforcing that only R1-gated kernels with matching policy capabilities may execute."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :utsushi-media-pipeline/kernelId)
+    (:required [:utsushi-media-pipeline/kernelId :utsushi-media-pipeline/codecName :utsushi-media-pipeline/capabilityTier :utsushi-media-pipeline/hostWordBound :utsushi-media-pipeline/decodeCostMicroseconds :utsushi-media-pipeline/pipelineId :utsushi-media-pipeline/policyId])
+    (:invariant "A CodecKernel with hostWordBound=true must reference a CapabilityPolicy with enforced=true.")
+    (:meaning "Enforcement boundary between R0 opaque and R1 capability-gated native codec kernels"))
 
-  (class :utsushi-media-pipeline/FilterGraph
+  (class :utsushi-media-pipeline/MediaFixture
     (:extends [:kotoba/Resource])
-    (:implements [:utsushi-media-pipeline/DomainGovernedArtifact])
-    (:primary-key :utsushi-media-pipeline/entityId)
-    (:required [:utsushi-media-pipeline/entityId :utsushi-media-pipeline/graphName :utsushi-media-pipeline/nodeCount :utsushi-media-pipeline/edgeCount :utsushi-media-pipeline/pregelSuperstepLimit :utsushi-media-pipeline/policyId])
-    (:invariant "FilterGraph execution must not exceed pregelSuperstepLimit without explicit policy override.")
-    (:meaning "BSP superstep scheduler that drives FilterGraph execution through Pregel iterations."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :utsushi-media-pipeline/fixtureId)
+    (:required [:utsushi-media-pipeline/fixtureId :utsushi-media-pipeline/fixturePath :utsushi-media-pipeline/containerFormat :utsushi-media-pipeline/hasReferenceYuv :utsushi-media-pipeline/chromaSubsampling :utsushi-media-pipeline/kernelId])
+    (:invariant "No MediaPipeline may directly implement container demux/mux; it must depend on org-iso-isobmff.")
+    (:meaning "Architectural separation of container/bitstream/codec/filtergraph layers per ADR-2606272200"))
 
-  (class :utsushi-media-pipeline/ContainerSegment
+  (class :utsushi-media-pipeline/ValidationRun
     (:extends [:kotoba/Resource])
-    (:implements [:utsushi-media-pipeline/DomainGovernedArtifact])
-    (:primary-key :utsushi-media-pipeline/entityId)
-    (:required [:utsushi-media-pipeline/entityId :utsushi-media-pipeline/containerFormat :utsushi-media-pipeline/trackId :utsushi-media-pipeline/byteOffset :utsushi-media-pipeline/byteLength :utsushi-media-pipeline/isRemuxed])
-    (:invariant "Each ContainerSegment's byteOffset + byteLength must not overlap with any sibling segment in the same trackId.")
-    (:meaning "Pure cljc demuxer for ISO BMFF containers producing ContainerSegment records."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :utsushi-media-pipeline/runId)
+    (:required [:utsushi-media-pipeline/runId :utsushi-media-pipeline/suiteName :utsushi-media-pipeline/totalTests :utsushi-media-pipeline/passedTests :utsushi-media-pipeline/startedAt :utsushi-media-pipeline/completedAt])
+    (:invariant "CodecKernel entries referencing h264 must have decodeCostMicroseconds recorded before promotion.")
+    (:meaning "Migration target for org-iso-h264 framing/SPS/PPS state per ADR-2607122000 step 5"))
 
-  (class :utsushi-media-pipeline/ExecutionPolicy
+  (class :utsushi-media-pipeline/CapabilityPolicy
     (:extends [:kotoba/Resource])
-    (:implements [:utsushi-media-pipeline/DomainGovernedArtifact])
-    (:primary-key :utsushi-media-pipeline/entityId)
-    (:required [:utsushi-media-pipeline/entityId :utsushi-media-pipeline/policyName :utsushi-media-pipeline/maxGasBudget :utsushi-media-pipeline/allowedCapabilities :utsushi-media-pipeline/isEnforced])
-    (:invariant "Total gas consumed by any FilterGraph execution must not exceed the linked ExecutionPolicy's maxGasBudget.")
-    (:meaning "Tracks cumulative gas consumption across codec kernel invocations and filter graph supersteps."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :utsushi-media-pipeline/policyId)
+    (:required [:utsushi-media-pipeline/policyId :utsushi-media-pipeline/policyScope :utsushi-media-pipeline/allowedImports :utsushi-media-pipeline/gasLimit :utsushi-media-pipeline/enforced :utsushi-media-pipeline/pipelineId])
+    (:invariant "egressPermitted=false on any MediaPipeline must be reflected in its governing CapabilityPolicy.")
+    (:meaning "ADR-2608130100 green-cross network egress governance"))
 
-  (class :utsushi-media-pipeline/BenchmarkRun
+  (class :utsushi-media-pipeline/KotobaArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:utsushi-media-pipeline/DomainGovernedArtifact])
-    (:primary-key :utsushi-media-pipeline/entityId)
-    (:required [:utsushi-media-pipeline/entityId :utsushi-media-pipeline/benchmarkName :utsushi-media-pipeline/fixtureFile :utsushi-media-pipeline/durationMs :utsushi-media-pipeline/throughputFps :utsushi-media-pipeline/passed :utsushi-media-pipeline/executedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :utsushi-media-pipeline/artifactId)
+    (:required [:utsushi-media-pipeline/artifactId :utsushi-media-pipeline/artifactPath :utsushi-media-pipeline/artifactKind :utsushi-media-pipeline/migrationStatus :utsushi-media-pipeline/lastSynced])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A recorded benchmark execution (e.g. decode-cost-attribution, ffmpeg-comparison) with measured metrics."))
+    (:meaning "A Kotoba S-form OaC specification or kotoba-clj source artifact tracked in the ontology for governance and migration."))
 
-  (relation :utsushi-media-pipeline/frameBelongsToGraph
-    (:from :utsushi-media-pipeline/MediaFrame)
-    (:to :utsushi-media-pipeline/FilterGraph)
-    (:foreign-key :utsushi-media-pipeline/entityId))
+  (relation :utsushi-media-pipeline/pipelineUsesKernel
+    (:from :utsushi-media-pipeline/MediaPipeline)
+    (:to :utsushi-media-pipeline/CodecKernel)
+    (:foreign-key :utsushi-media-pipeline/pipelineId))
 
-  (relation :utsushi-media-pipeline/kernelProcessesFrame
+  (relation :utsushi-media-pipeline/kernelValidatedByFixture
     (:from :utsushi-media-pipeline/CodecKernel)
-    (:to :utsushi-media-pipeline/MediaFrame)
-    (:foreign-key :utsushi-media-pipeline/entityId))
+    (:to :utsushi-media-pipeline/MediaFixture)
+    (:foreign-key :utsushi-media-pipeline/kernelId))
 
-  (relation :utsushi-media-pipeline/segmentFeedsGraph
-    (:from :utsushi-media-pipeline/ContainerSegment)
-    (:to :utsushi-media-pipeline/FilterGraph)
-    (:foreign-key :utsushi-media-pipeline/entityId))
+  (relation :utsushi-media-pipeline/validationRunCoversPipeline
+    (:from :utsushi-media-pipeline/ValidationRun)
+    (:to :utsushi-media-pipeline/MediaPipeline)
+    (:foreign-key :utsushi-media-pipeline/runId))
 
-  (relation :utsushi-media-pipeline/graphGovernedByPolicy
-    (:from :utsushi-media-pipeline/FilterGraph)
-    (:to :utsushi-media-pipeline/ExecutionPolicy)
-    (:foreign-key :utsushi-media-pipeline/entityId))
+  (relation :utsushi-media-pipeline/pipelineGovernedByPolicy
+    (:from :utsushi-media-pipeline/MediaPipeline)
+    (:to :utsushi-media-pipeline/CapabilityPolicy)
+    (:foreign-key :utsushi-media-pipeline/pipelineId))
 
-  (relation :utsushi-media-pipeline/runBenchmarksGraph
-    (:from :utsushi-media-pipeline/BenchmarkRun)
-    (:to :utsushi-media-pipeline/FilterGraph)
-    (:foreign-key :utsushi-media-pipeline/entityId))
+  (relation :utsushi-media-pipeline/policyAppliesToKernel
+    (:from :utsushi-media-pipeline/CapabilityPolicy)
+    (:to :utsushi-media-pipeline/CodecKernel)
+    (:foreign-key :utsushi-media-pipeline/policyId))
 
-  (action :utsushi-media-pipeline/decode-frame
-    (:target :utsushi-media-pipeline/MediaFrame)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Invoke the capability-gated codec kernel to decode a raw bitstream segment into a MediaFrame."))
+  (cross-relation :utsushi-media-pipeline/utsushiMediaPipelineToRepositoryAnchor
+    (:from :utsushi-media-pipeline/MediaPipeline)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :utsushi-media-pipeline/repositoryAnchorId))
 
-  (action :utsushi-media-pipeline/remux-segment
-    (:target :utsushi-media-pipeline/ContainerSegment)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Repackage container segments into a new ISO BMFF container without re-encoding."))
+  (cross-relation :utsushi-media-pipeline/utsushiMediaPipelineToCanonicalParent
+    (:from :utsushi-media-pipeline/MediaPipeline)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :utsushi-media-pipeline/canonicalTargetId))
 
-  (action :utsushi-media-pipeline/enforce-policy
-    (:target :utsushi-media-pipeline/ExecutionPolicy)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Toggle enforcement of a policy and validate that all linked filter graphs comply."))
-
-  (action :utsushi-media-pipeline/run-benchmark
-    (:target :utsushi-media-pipeline/BenchmarkRun)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Execute a benchmark suite against a filter graph and record throughput and cost metrics."))
-
-  (action :utsushi-media-pipeline/register-kernel
+  (action :utsushi-media-pipeline/register-codec-kernel
     (:target :utsushi-media-pipeline/CodecKernel)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new codec kernel with its capability tier and host word binding."))
+    (:meaning "Register a new R0/R1 capability-gated codec kernel into the utsushi.codec store with capability tier and host word binding."))
+
+  (action :utsushi-media-pipeline/run-validation-suite
+    (:target :utsushi-media-pipeline/ValidationRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger a test suite or bench harness execution against the specified pipeline and fixtures, recording pass/fail and cost attribution."))
+
+  (action :utsushi-media-pipeline/update-capability-policy
+    (:target :utsushi-media-pipeline/CapabilityPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Modify the allowed imports list or gas limit for a capability policy, enforcing ADR-2608130100 egress posture."))
+
+  (action :utsushi-media-pipeline/promote-kotoba-artifact
+    (:target :utsushi-media-pipeline/KotobaArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advance the migration status of a Kotoba S-form OaC or kotoba-clj artifact from pending to in-progress or complete."))
+
+  (action :utsushi-media-pipeline/attach-fixture-to-kernel
+    (:target :utsushi-media-pipeline/MediaFixture)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Link a media fixture to a codec kernel for encode/decode validation, optionally specifying chroma subsampling expectations."))
 
 )

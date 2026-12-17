@@ -8,13 +8,31 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace registerKernel {
+export namespace promoteKotobaArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capabilityTier: {
-      displayName: 'CapabilityTier';
+    artifactId: {
+      displayName: 'ArtifactId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    artifactKind: {
+      displayName: 'ArtifactKind';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    artifactPath: {
+      displayName: 'ArtifactPath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,23 +47,11 @@ export namespace registerKernel {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    gasCostPerFrame: {
-      displayName: 'GasCostPerFrame';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,22 +59,28 @@ export namespace registerKernel {
       nullable: false;
       type: 'string';
     };
-    hostWordId: {
-      displayName: 'HostWordId';
+    lastSynced: {
+      displayName: 'LastSynced';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    migrationStatus: {
+      displayName: 'MigrationStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isEnabled: {
-      displayName: 'IsEnabled';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    kernelName: {
-      displayName: 'KernelName';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,28 +98,32 @@ export namespace registerKernel {
   };
 
   /**
-   * Register a new codec kernel with its capability tier and host word binding.
+   * Advance the migration status of a Kotoba S-form OaC or kotoba-clj artifact from pending to in-progress or complete.
    */
   export interface Params {
-    readonly capabilityTier: ActionParam.PrimitiveType<'string'>;
+    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+
+    readonly artifactKind: ActionParam.PrimitiveType<'string'>;
+
+    readonly artifactPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
-
-    readonly gasCostPerFrame?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hostWordId: ActionParam.PrimitiveType<'string'>;
+    readonly lastSynced?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly isEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly migrationStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly kernelName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +133,70 @@ export namespace registerKernel {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new codec kernel with its capability tier and host word binding.
+     * Advance the migration status of a Kotoba S-form OaC or kotoba-clj artifact from pending to in-progress or complete.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: registerKernel.Params,
+      args: promoteKotobaArtifact.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<registerKernel.Params>,
+      args: ReadonlyArray<promoteKotobaArtifact.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Register a new codec kernel with its capability tier and host word binding.
+ * Advance the migration status of a Kotoba S-form OaC or kotoba-clj artifact from pending to in-progress or complete.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} capabilityTier
+ * @param {ActionParam.PrimitiveType<"string">} artifactId
+ * @param {ActionParam.PrimitiveType<"string">} artifactKind
+ * @param {ActionParam.PrimitiveType<"string">} artifactPath
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"double">} [gasCostPerFrame]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} hostWordId
- * @param {ActionParam.PrimitiveType<"boolean">} [isEnabled]
- * @param {ActionParam.PrimitiveType<"string">} kernelName
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastSynced]
+ * @param {ActionParam.PrimitiveType<"string">} migrationStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface registerKernel extends ActionDefinition<registerKernel.Signatures> {
+export interface promoteKotobaArtifact extends ActionDefinition<promoteKotobaArtifact.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'registerKernel';
-    description: 'Register a new codec kernel with its capability tier and host word binding.';
-    displayName: 'Register Kernel';
+    apiName: 'promoteKotobaArtifact';
+    description: 'Advance the migration status of a Kotoba S-form OaC or kotoba-clj artifact from pending to in-progress or complete.';
+    displayName: 'Promote Kotoba Artifact';
     modifiedEntities: {
-      CodecKernel: {
+      KotobaArtifact: {
         created: true;
         modified: false;
       };
     };
-    parameters: registerKernel.ParamsDefinition;
-    rid: 'ri.action.register-kernel';
+    parameters: promoteKotobaArtifact.ParamsDefinition;
+    rid: 'ri.action.promote-kotoba-artifact';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'register-kernel';
+    unsanitizedApiName: 'promote-kotoba-artifact';
 
-    signatures: registerKernel.Signatures;
+    signatures: promoteKotobaArtifact.Signatures;
   };
-  apiName: 'registerKernel';
+  apiName: 'promoteKotobaArtifact';
   type: 'action';
-  unsanitizedApiName: 'register-kernel';
+  unsanitizedApiName: 'promote-kotoba-artifact';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const registerKernel: registerKernel = {
-  apiName: 'registerKernel',
+export const promoteKotobaArtifact: promoteKotobaArtifact = {
+  apiName: 'promoteKotobaArtifact',
   type: 'action',
-  unsanitizedApiName: 'register-kernel',
+  unsanitizedApiName: 'promote-kotoba-artifact',
   osdkMetadata: $osdkMetadata,
 };

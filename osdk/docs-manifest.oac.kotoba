@@ -1,0 +1,78 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-utsushi
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.utsushimediapipeline.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-utsushi")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 11)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 2284)
+    (:md/sha256 "67a7b3a81edd6a247845d7e4df364122254d29581373b2042276eb638f44fa50"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 15623)
+    (:md/sha256 "3e0550a4c690b126e29d3340b0ba4aa7f29faf9c643474b2cf048fdfdb92e7df"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "bench/decode-cost-attribution/README.md")
+    (:md/role :readme)
+    (:md/bytes 20327)
+    (:md/sha256 "2d41c73e7bf7dd546719da48e96d6a3f9bc83f7ded1bb3ca30db2031cb0df4fa"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "bench/ffmpeg-comparison/README.md")
+    (:md/role :readme)
+    (:md/bytes 18317)
+    (:md/sha256 "00b0f9e5b8d8465e67a08799f563da46cea543d08ece9b6b9714dba5772d2bb1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 1167)
+    (:md/sha256 "e0c8db1acf266e709a075ee1c20640f5288f664fe72591bc074603863757de77"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "hermes/profiles/utsushi-maint/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 8414)
+    (:md/sha256 "9540d5f44c688ff6a7f651827c090d39ddd22721e49e206cc8e5fe03188b4162"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "hermes/profiles/utsushi-maint/skills/java-kotoba-migration/SKILL.md")
+    (:md/role :doc)
+    (:md/bytes 44504)
+    (:md/sha256 "b44b17b4d08b25390d82d8e44da05f9ff4cc43b070d32763e47743c66870e998"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "hermes/profiles/utsushi-maint/skills/java-kotoba-migration/references/kotoba-guest-porting.md")
+    (:md/role :doc)
+    (:md/bytes 9836)
+    (:md/sha256 "895f83af593f8cc24bbb606242b975b264a8a6e29e951a37463884ed49688934"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "hermes/profiles/utsushi-maint/skills/kbb-config-and-classpath/SKILL.md")
+    (:md/role :doc)
+    (:md/bytes 26089)
+    (:md/sha256 "4408546492b183ef3f307fa9bc98fc978d08208fcee9acf81a109417694f44a3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "hermes/profiles/utsushi-maint/skills/kbb-config-and-classpath/references/kbb-jvm-free-generator.md")
+    (:md/role :doc)
+    (:md/bytes 4645)
+    (:md/sha256 "a748e8ea440ab7215d556ec7c8352025477b05d22b1208c5166e45451cf58341"))
+
+  (instance :gov/DocumentationArtifact :md/doc-11
+    (:md/path "hermes/profiles/utsushi-maint/skills/kbb-test-suite-fix/SKILL.md")
+    (:md/role :doc)
+    (:md/bytes 9290)
+    (:md/sha256 "c79f9c927c0d0e4efce4746243f64563beb1702a894a7341c9a3b99eb08298f3"))
+
+)

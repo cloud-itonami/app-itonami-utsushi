@@ -8,25 +8,19 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace decodeFrame {
+export namespace updateCapabilityPolicy {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capturedAt: {
-      displayName: 'CapturedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    codecName: {
-      displayName: 'CodecName';
+    allowedImports: {
+      displayName: 'AllowedImports';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    contentCid: {
-      displayName: 'ContentCid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,11 +35,11 @@ export namespace decodeFrame {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
+    enforced: {
+      displayName: 'Enforced';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'boolean';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,8 +47,8 @@ export namespace decodeFrame {
       nullable: false;
       type: 'string';
     };
-    frameIndex: {
-      displayName: 'FrameIndex';
+    gasLimit: {
+      displayName: 'GasLimit';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -65,17 +59,35 @@ export namespace decodeFrame {
       nullable: false;
       type: 'string';
     };
-    isKeyframe: {
-      displayName: 'IsKeyframe';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    timestampMs: {
-      displayName: 'TimestampMs';
+    pipelineId: {
+      displayName: 'PipelineId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    policyId: {
+      displayName: 'PolicyId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    policyScope: {
+      displayName: 'PolicyScope';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace decodeFrame {
   };
 
   /**
-   * Invoke the capability-gated codec kernel to decode a raw bitstream segment into a MediaFrame.
+   * Modify the allowed imports list or gas limit for a capability policy, enforcing ADR-2608130100 egress posture.
    */
   export interface Params {
-    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly allowedImports: ActionParam.PrimitiveType<'string'>;
 
-    readonly codecName: ActionParam.PrimitiveType<'string'>;
-
-    readonly contentCid: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly enforced?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly frameIndex: ActionParam.PrimitiveType<'integer'>;
+    readonly gasLimit: ActionParam.PrimitiveType<'integer'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isKeyframe?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly timestampMs?: ActionParam.PrimitiveType<'double'> | null;
+    readonly pipelineId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly policyId: ActionParam.PrimitiveType<'string'>;
+
+    readonly policyScope: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +141,71 @@ export namespace decodeFrame {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Invoke the capability-gated codec kernel to decode a raw bitstream segment into a MediaFrame.
+     * Modify the allowed imports list or gas limit for a capability policy, enforcing ADR-2608130100 egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: decodeFrame.Params,
+      args: updateCapabilityPolicy.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<decodeFrame.Params>,
+      args: ReadonlyArray<updateCapabilityPolicy.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Invoke the capability-gated codec kernel to decode a raw bitstream segment into a MediaFrame.
+ * Modify the allowed imports list or gas limit for a capability policy, enforcing ADR-2608130100 egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
- * @param {ActionParam.PrimitiveType<"string">} codecName
- * @param {ActionParam.PrimitiveType<"string">} contentCid
+ * @param {ActionParam.PrimitiveType<"string">} allowedImports
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"boolean">} [enforced]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} frameIndex
+ * @param {ActionParam.PrimitiveType<"integer">} gasLimit
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isKeyframe]
- * @param {ActionParam.PrimitiveType<"double">} [timestampMs]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [pipelineId]
+ * @param {ActionParam.PrimitiveType<"string">} policyId
+ * @param {ActionParam.PrimitiveType<"string">} policyScope
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface decodeFrame extends ActionDefinition<decodeFrame.Signatures> {
+export interface updateCapabilityPolicy extends ActionDefinition<updateCapabilityPolicy.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'decodeFrame';
-    description: 'Invoke the capability-gated codec kernel to decode a raw bitstream segment into a MediaFrame.';
-    displayName: 'Decode Frame';
+    apiName: 'updateCapabilityPolicy';
+    description: 'Modify the allowed imports list or gas limit for a capability policy, enforcing ADR-2608130100 egress posture.';
+    displayName: 'Update Capability Policy';
     modifiedEntities: {
-      MediaFrame: {
+      CapabilityPolicy: {
         created: true;
         modified: false;
       };
     };
-    parameters: decodeFrame.ParamsDefinition;
-    rid: 'ri.action.decode-frame';
+    parameters: updateCapabilityPolicy.ParamsDefinition;
+    rid: 'ri.action.update-capability-policy';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'decode-frame';
+    unsanitizedApiName: 'update-capability-policy';
 
-    signatures: decodeFrame.Signatures;
+    signatures: updateCapabilityPolicy.Signatures;
   };
-  apiName: 'decodeFrame';
+  apiName: 'updateCapabilityPolicy';
   type: 'action';
-  unsanitizedApiName: 'decode-frame';
+  unsanitizedApiName: 'update-capability-policy';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const decodeFrame: decodeFrame = {
-  apiName: 'decodeFrame',
+export const updateCapabilityPolicy: updateCapabilityPolicy = {
+  apiName: 'updateCapabilityPolicy',
   type: 'action',
-  unsanitizedApiName: 'decode-frame',
+  unsanitizedApiName: 'update-capability-policy',
   osdkMetadata: $osdkMetadata,
 };

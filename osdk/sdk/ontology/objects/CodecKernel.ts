@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MediaFrame } from './MediaFrame.js';
+import type { MediaPipeline } from './MediaPipeline.js';
+import type { MediaFixture } from './MediaFixture.js';
+import type { CapabilityPolicy } from './CapabilityPolicy.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +19,36 @@ import type {
 
 export namespace CodecKernel {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'capabilityTier'
+    | 'codecName'
     | 'createdAt'
+    | 'decodeCostMicroseconds'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
-    | 'gasCostPerFrame'
     | 'governanceStatus'
-    | 'hostWordId'
-    | 'isEnabled'
-    | 'kernelName'
+    | 'hostWordBound'
+    | 'kernelId'
+    | 'ontologyVerificationState'
+    | 'pipelineId'
+    | 'policyId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly processedFrames: MediaFrame.ObjectSet;
+    readonly fixtures: MediaFixture.ObjectSet;
+    readonly pipelines: $SingleLinkAccessor<MediaPipeline>;
+    readonly policies: $SingleLinkAccessor<CapabilityPolicy>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,9 +58,21 @@ export namespace CodecKernel {
     /**
      *   property status: active
      *
+     *   display name: 'CodecName'
+     */
+    readonly codecName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DecodeCostMicroseconds'
+     */
+    readonly decodeCostMicroseconds: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -56,21 +82,9 @@ export namespace CodecKernel {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GasCostPerFrame'
-     */
-    readonly gasCostPerFrame: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +94,39 @@ export namespace CodecKernel {
     /**
      *   property status: active
      *
-     *   display name: 'HostWordId'
+     *   display name: 'HostWordBound'
      */
-    readonly hostWordId: $PropType['string'] | undefined;
+    readonly hostWordBound: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsEnabled'
+     *   display name: 'KernelId'
      */
-    readonly isEnabled: $PropType['boolean'] | undefined;
+    readonly kernelId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'KernelName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly kernelName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PipelineId'
+     */
+    readonly pipelineId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PolicyId'
+     */
+    readonly policyId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +160,16 @@ export interface CodecKernel extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CodecKernel';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'kernelId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CodecKernel.ObjectSet;
     props: CodecKernel.Props;
     linksType: CodecKernel.Links;
     strictProps: CodecKernel.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'kernelId';
     apiName: 'CodecKernel';
-    description: 'A capability-gated native codec kernel (R0 opaque or R1 gated) responsible for decode or encode operations.';
+    description: 'An R0 opaque or R1 capability-gated native codec kernel (libavcodec-backed) registered in the utsushi.codec store.';
     displayName: 'Codec Kernel';
     icon: {
       type: 'blueprint';
@@ -146,18 +178,26 @@ export interface CodecKernel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      processedFrames: $ObjectMetadata.Link<MediaFrame, true>;
+      fixtures: $ObjectMetadata.Link<MediaFixture, true>;
+      pipelines: $ObjectMetadata.Link<MediaPipeline, false>;
+      policies: $ObjectMetadata.Link<CapabilityPolicy, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'kernelId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,9 +207,21 @@ export interface CodecKernel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CodecName'
+       */
+      codecName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DecodeCostMicroseconds'
+       */
+      decodeCostMicroseconds: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,21 +231,9 @@ export interface CodecKernel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GasCostPerFrame'
-       */
-      gasCostPerFrame: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +243,39 @@ export interface CodecKernel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HostWordId'
+       *   display name: 'HostWordBound'
        */
-      hostWordId: $PropertyDef<'string', 'nullable', 'single'>;
+      hostWordBound: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsEnabled'
+       *   display name: 'KernelId'
        */
-      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      kernelId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'KernelName'
+       *   display name: 'OntologyVerificationState'
        */
-      kernelName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PipelineId'
+       */
+      pipelineId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PolicyId'
+       */
+      policyId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +291,7 @@ export interface CodecKernel extends $ObjectTypeDefinition {
     };
     rid: 'ri.CodecKernel';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'kernelId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +301,7 @@ export const CodecKernel = {
   type: 'object',
   apiName: 'CodecKernel',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'kernelId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CodecKernel',

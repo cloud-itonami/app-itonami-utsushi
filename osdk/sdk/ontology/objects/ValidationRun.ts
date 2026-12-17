@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FilterGraph } from './FilterGraph.js';
+import type { MediaPipeline } from './MediaPipeline.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,44 +15,41 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ContainerSegment {
+export namespace ValidationRun {
   export type PropertyKeys =
-    | 'byteLength'
-    | 'byteOffset'
-    | 'containerFormat'
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRemuxed'
-    | 'trackId'
+    | 'ontologyVerificationState'
+    | 'passedTests'
+    | 'repositoryAnchorId'
+    | 'runId'
+    | 'startedAt'
+    | 'suiteName'
+    | 'totalTests'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly inputSegments: FilterGraph.ObjectSet;
+    readonly pipelines: MediaPipeline.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ByteLength'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly byteLength: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ByteOffset'
+     *   display name: 'CompletedAt'
      */
-    readonly byteOffset: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ContainerFormat'
-     */
-    readonly containerFormat: $PropType['string'] | undefined;
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -68,12 +65,6 @@ export namespace ContainerSegment {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -86,15 +77,45 @@ export namespace ContainerSegment {
     /**
      *   property status: active
      *
-     *   display name: 'IsRemuxed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isRemuxed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TrackId'
+     *   display name: 'PassedTests'
      */
-    readonly trackId: $PropType['integer'] | undefined;
+    readonly passedTests: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunId'
+     */
+    readonly runId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SuiteName'
+     */
+    readonly suiteName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalTests'
+     */
+    readonly totalTests: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +131,35 @@ export namespace ContainerSegment {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ContainerSegment, ContainerSegment.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<ValidationRun, ValidationRun.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ContainerSegment.Props = keyof ContainerSegment.Props,
-  > = $Osdk.Instance<ContainerSegment, OPTIONS, K>;
+    K extends keyof ValidationRun.Props = keyof ValidationRun.Props,
+  > = $Osdk.Instance<ValidationRun, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ContainerSegment.Props = keyof ContainerSegment.Props,
+    K extends keyof ValidationRun.Props = keyof ValidationRun.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ContainerSegment extends $ObjectTypeDefinition {
+export interface ValidationRun extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ContainerSegment';
-  primaryKeyApiName: 'entityId';
+  apiName: 'ValidationRun';
+  primaryKeyApiName: 'runId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ContainerSegment.ObjectSet;
-    props: ContainerSegment.Props;
-    linksType: ContainerSegment.Links;
-    strictProps: ContainerSegment.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ContainerSegment';
-    description: 'A demuxed or muxed segment from an ISO BMFF container (MP4/MOV) representing a track or box range.';
-    displayName: 'Container Segment';
+    objectSet: ValidationRun.ObjectSet;
+    props: ValidationRun.Props;
+    linksType: ValidationRun.Links;
+    strictProps: ValidationRun.StrictProps;
+    requiredProps: 'runId';
+    apiName: 'ValidationRun';
+    description: 'A single execution of the test suite or bench harness against a set of fixtures, producing pass/fail and cost-attribution results.';
+    displayName: 'Validation Run';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,36 +167,30 @@ export interface ContainerSegment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      inputSegments: $ObjectMetadata.Link<FilterGraph, true>;
+      pipelines: $ObjectMetadata.Link<MediaPipeline, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'runId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ByteLength'
+       *   display name: 'CanonicalTargetId'
        */
-      byteLength: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ByteOffset'
+       *   display name: 'CompletedAt'
        */
-      byteOffset: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ContainerFormat'
-       */
-      containerFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +206,6 @@ export interface ContainerSegment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,15 +218,45 @@ export interface ContainerSegment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRemuxed'
+       *   display name: 'OntologyVerificationState'
        */
-      isRemuxed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TrackId'
+       *   display name: 'PassedTests'
        */
-      trackId: $PropertyDef<'integer', 'nullable', 'single'>;
+      passedTests: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunId'
+       */
+      runId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SuiteName'
+       */
+      suiteName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalTests'
+       */
+      totalTests: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +270,21 @@ export interface ContainerSegment extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.ContainerSegment';
+    rid: 'ri.ValidationRun';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'runId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ContainerSegment = {
+export const ValidationRun = {
   type: 'object',
-  apiName: 'ContainerSegment',
+  apiName: 'ValidationRun',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'runId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ContainerSegment',
+    rid: 'ri.ValidationRun',
   },
-} satisfies ContainerSegment & { internalDoNotUseMetadata: { rid: string } } as ContainerSegment;
+} satisfies ValidationRun & { internalDoNotUseMetadata: { rid: string } } as ValidationRun;
